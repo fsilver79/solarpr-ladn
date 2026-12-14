@@ -231,6 +231,7 @@ section.sec{padding:72px 0}
 .price .per{font-size:18px;font-weight:700;color:#fff;margin-bottom:8px}
 .price-note{font-size:15px;color:#fff;margin-bottom:4px}
 .fine{font-size:12.5px;color:#AEBACA;margin-bottom:24px}
+.jk-ctas{display:flex;gap:12px;flex-wrap:wrap}
 .apt{margin-top:26px;background:var(--dark-2);border-radius:14px;padding:16px 18px;font-size:14.5px;color:#D6DEE7}
 .apt b{color:#fff}
 @media(max-width:860px){.jk-grid{grid-template-columns:1fr}.jk-visual{min-height:320px}.jk-visual .circle{width:280px}.jk-visual img{width:190px}}
@@ -584,7 +585,10 @@ footer{background:var(--dark-3);color:#AEBACA;padding:40px 0 30px;font-size:13.5
       </div>
       <p class="price-note">Incluye instalación y transfer switch manual.</p>
       <p class="fine">*Ciertas restricciones aplican.</p>
-      <a href="#" class="btn btn-primary js-wa" data-loc="jackery" data-msg="Hola, quiero información de la batería Jackery Explorer 5000 Plus.">Quiero información de la Jackery</a>
+      <div class="jk-ctas">
+        <a href="#evaluacion" class="btn btn-primary" onclick="interesJackery()">Agendar cita sobre la Jackery <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a href="#" class="btn btn-ghost js-wa" data-loc="jackery" data-msg="Hola, quiero información de la batería Jackery Explorer 5000 Plus.">Preguntar por WhatsApp</a>
+      </div>
       <div class="apt"><b>¿Vives en apartamento?</b> Sin planta. Sin ruido. Sin gasolina. En condominios, la junta puede tener que aprobar los trabajos eléctricos; te orientamos en ese proceso.</div>
     </div>
   </div>
@@ -666,7 +670,7 @@ const FORMSPREE_ENDPOINT = "https://formspree.io/f/xeozzdoe"; // respaldo por em
 const CALENDLY_URL = "https://calendly.com/fsilvestrini-solarpowerpuertorico-evaluacion-solar-gratis";
 const WHATSAPP_NUMBER = "17875070107";
 const LEAD_SOURCE = "Página web";
-const answers = { owner:"", bill:"", concern:"", town:"", name:"", phone:"", meeting_type:"" };
+const answers = { owner:"", bill:"", concern:"", town:"", name:"", phone:"", meeting_type:"", interes:"" };
 const LEAD_ID = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 let step = 1;
 let scheduleIntentTracked = false;
@@ -700,6 +704,11 @@ document.querySelectorAll('.js-wa').forEach(a=>{
 });
 
 /* ============ FLOW ============ */
+function interesJackery(){
+  answers.interes='Jackery';
+  trackCTA('jackery_cita');
+  showStep(1);
+}
 function showStep(n){
   document.querySelectorAll('.qstep').forEach(s=>s.classList.remove('active'));
   const el=document.querySelector('.qstep[data-step="'+n+'"]');
@@ -722,7 +731,7 @@ function goToCapture(){
   const t=input.value.trim();
   if(!t){ input.focus(); input.style.borderColor='var(--error)'; return; }
   answers.town=t;
-  const suggestJackery = answers.owner==='apartamento' || answers.concern==='Apagones';
+  const suggestJackery = answers.interes==='Jackery' || answers.owner==='apartamento' || answers.concern==='Apagones';
   document.getElementById('jkNote').style.display = suggestJackery ? 'block' : 'none';
   showStep(5);
   trackStep('capture_view');
@@ -764,7 +773,8 @@ async function submitLead(){
 function flag(id){const el=document.getElementById(id);el.style.borderColor='var(--error)';el.focus();}
 function basePayload(extra){
   const p = new URLSearchParams(window.location.search);
-  const origen = p.get('utm_campaign') ? `${LEAD_SOURCE} · ${p.get('utm_source')||''} · ${p.get('utm_campaign')}` : (p.get('utm_source') ? `${LEAD_SOURCE} · ${p.get('utm_source')}` : LEAD_SOURCE);
+  let origen = p.get('utm_campaign') ? `${LEAD_SOURCE} · ${p.get('utm_source')||''} · ${p.get('utm_campaign')}` : (p.get('utm_source') ? `${LEAD_SOURCE} · ${p.get('utm_source')}` : LEAD_SOURCE);
+  if(answers.interes) origen += ' · Interés: ' + answers.interes;
   return Object.assign({
     lead_id:LEAD_ID,
     fecha:new Date().toISOString(),
